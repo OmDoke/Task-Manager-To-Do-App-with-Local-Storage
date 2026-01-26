@@ -13,6 +13,7 @@ import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Comparator;
 
 public class MainController {
@@ -26,7 +27,7 @@ public class MainController {
     @FXML private ComboBox<Task.Priority> priorityComboBox;
     @FXML private ComboBox<Task.Status> statusComboBox;
     @FXML private DatePicker dueDatePicker;
-    @FXML private TextField dueTimeField;
+    @FXML private ComboBox<LocalTime> dueTimeComboBox;
     
     @FXML private Button saveButton;
     @FXML private Button deleteButton;
@@ -42,6 +43,14 @@ public class MainController {
         // Initialize Combo boxes
         priorityComboBox.getItems().setAll(Task.Priority.values());
         statusComboBox.getItems().setAll(Task.Status.values());
+
+        // Populate Time ComboBox
+        java.util.List<LocalTime> times = new java.util.ArrayList<>();
+        for (int h = 0; h < 24; h++) {
+             times.add(LocalTime.of(h, 0));
+             times.add(LocalTime.of(h, 30));
+        }
+        dueTimeComboBox.getItems().setAll(times);
 
         // Load data
         loadData();
@@ -112,7 +121,7 @@ public class MainController {
             priorityComboBox.setValue(task.getPriority());
             statusComboBox.setValue(task.getStatus());
             dueDatePicker.setValue(task.getDueDate());
-            dueTimeField.setText(task.getDueTime() != null ? task.getDueTime().toString() : "");
+            dueTimeComboBox.setValue(task.getDueTime());
         } else {
             detailsPane.setDisable(true);
             clearForm();
@@ -125,7 +134,7 @@ public class MainController {
         priorityComboBox.setValue(null);
         statusComboBox.setValue(null);
         dueDatePicker.setValue(null);
-        dueTimeField.clear();
+        dueTimeComboBox.setValue(null);
     }
 
     @FXML
@@ -152,21 +161,13 @@ public class MainController {
             task.setStatus(statusComboBox.getValue());
             task.setDueDate(dueDatePicker.getValue());
             
-            String timeStr = dueTimeField.getText();
-            if (timeStr != null && !timeStr.trim().isEmpty()) {
-                try {
-                    task.setDueTime(java.time.LocalTime.parse(timeStr));
-                } catch (Exception e) {
-                    showAlert("Invalid Time", "Please format time as HH:mm (e.g. 14:30)");
-                    return;
-                }
-            } else {
-                task.setDueTime(null);
-            }
+            task.setDueTime(dueTimeComboBox.getValue());
             
             try {
                 taskDAO.update(task);
                 taskListView.refresh(); // Refresh list to show changes
+                showInfo("Success", "Task saved successfully.");
+                handleAddTask(); // Redirect to Add New
             } catch (Exception e) {
                 showAlert("Error", "Could not save task: " + e.getMessage());
             }
@@ -181,6 +182,7 @@ public class MainController {
                 taskDAO.delete(task);
                 masterData.remove(task);
                 clearForm();
+                showInfo("Success", "Task deleted successfully.");
             } catch (Exception e) {
                 showAlert("Error", "Could not delete task: " + e.getMessage());
             }
@@ -200,6 +202,15 @@ public class MainController {
     private void showAlert(String title, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+
+    private void showInfo(String title, String content) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
     }

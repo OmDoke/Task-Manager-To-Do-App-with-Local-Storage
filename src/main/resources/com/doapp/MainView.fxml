@@ -58,7 +58,7 @@
                      <Label text="Due Date" />
                      <HBox spacing="5.0">
                         <DatePicker fx:id="dueDatePicker" maxWidth="110.0" />
-                        <TextField fx:id="dueTimeField" promptText="HH:mm" prefWidth="60.0" />
+                        <ComboBox fx:id="dueTimeComboBox" promptText="Time" prefWidth="100.0" />
                      </HBox>
                   </VBox>
                </HBox>
